@@ -1100,9 +1100,10 @@ function populateFromXml(xml) {
     const y = document.getElementById("pubYearFilter")?.value || "";
     const t = document.getElementById("pubTypeFilter")?.value || "";
     if (pubList) pubList.innerHTML = "";
-    pubs.filter(p => (!y || p.year === y) && (!t || p.type === t))
-        .filter(p => [p.title, p.authors, p.venue, p.booktitle].join(" ").toLowerCase().includes(q))
-        .forEach((p, idx) => {
+    pubs.map((p, sourceIndex) => ({ p, sourceIndex }))
+        .filter(({ p }) => (!y || p.year === y) && (!t || p.type === t))
+        .filter(({ p }) => [p.title, p.authors, p.venue, p.booktitle].join(" ").toLowerCase().includes(q))
+        .forEach(({ p, sourceIndex }) => {
           const li = document.createElement("li");
           li.className = "card";
           li.setAttribute("data-original-pt", JSON.stringify(p.original || {}));
@@ -1113,8 +1114,11 @@ function populateFromXml(xml) {
           li.innerHTML = ''
             + `<div><strong>${p.authors}</strong>. <span class="title">${p.title}</span>.${vhtml}${p.year ? ', '+p.year : ''}. ${link}</div>`
             + `<div class="badges">${badges}</div>`
-            + `<div style="margin-top:.4rem"><button class="btn secondary" data-bib="${idx}">BibTeX</button></div>`
-            + `<pre id="bib-${idx}" style="display:none;margin-top:.4rem;overflow:auto"></pre>`;
+            + `<div style="margin-top:.4rem"><button class="btn secondary" data-bib="${sourceIndex}">BibTeX</button></div>`
+            + `<pre id="bib-${sourceIndex}" style="display:none;margin-top:.4rem;overflow:auto"></pre>`;
+          // Keep the BibTeX on the rendered card itself. This avoids coupling the
+          // filtered list position to the position in the complete publications array.
+          li.querySelector("pre").textContent = bibtexFor(p);
           pubList.appendChild(li);
         });
     if (pubs.length === 0) showEmptyState("publications", "No publications parsed from XML.");
@@ -1126,9 +1130,7 @@ function populateFromXml(xml) {
 
   document.getElementById("pubList")?.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-bib]"); if (!btn) return;
-    const idx = +btn.getAttribute("data-bib");
-    const pre = document.getElementById("bib-"+idx);
-    if (pre && !pre.dataset.populated) { pre.textContent = bibtexFor(pubs[idx]); pre.dataset.populated = "true"; }
+    const pre = btn.closest("li")?.querySelector("pre[id^='bib-']");
     if (pre) pre.style.display = pre.style.display === "none" ? "block" : "none";
   });
 

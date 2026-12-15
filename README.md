@@ -70,6 +70,25 @@ Campos mais importantes:
 
 Use string vazia (`""`) para esconder um link ou foto.
 
+### Links opcionais para páginas próprias
+
+Para incluir um link antes de uma lista gerada pelo site, adicione `curatedPages` no mesmo nível de `links` em `site-config.json`. Você pode usar uma URL ou definir também o texto de apresentação e o rótulo do link.
+
+```json
+{
+  "curatedPages": {
+    "publications": {
+      "text": "Consulte também a",
+      "label": "lista comentada de publicações",
+      "url": "https://example.org/publicacoes"
+    },
+    "students": "https://example.org/orientacoes"
+  }
+}
+```
+
+As seções disponíveis são `publications`, `students`, `projects` e `teaching`. Omita as que não precisam de link. Depois de salvar, execute `node sync-site-config.mjs` para atualizar `site-config.js`.
+
 ## Dados lidos automaticamente de `cv.xml`
 
 A página tenta obter automaticamente:
