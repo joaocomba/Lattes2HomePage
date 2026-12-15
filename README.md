@@ -68,7 +68,9 @@ window.SITE_CONFIG = {
 
 ## Dados do currículo
 
-Conforme os dados disponíveis, a página lê nome, instituição, endereço profissional, e-mails, link do Lattes, formação, publicações, atividades profissionais, projetos, orientações e ensino. Para atualizar o currículo, substitua `cv.xml`.
+Conforme os dados disponíveis, a página lê nome, instituição, endereço profissional, e-mail principal, link do Lattes, formação, publicações, atividades profissionais, projetos, orientações e ensino. Para atualizar o currículo, substitua `cv.xml`.
+
+A seção de contato exibe apenas o primeiro e-mail profissional. Na ausência desse campo, usa o endereço institucional marcado com `I:` em `ELETRONICO` ou o primeiro e-mail de uma lista sem marcadores. Se houver apenas um endereço residencial marcado com `R:`, a seção omite o e-mail.
 
 ## Publicação
 

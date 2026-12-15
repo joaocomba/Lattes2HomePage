@@ -166,8 +166,17 @@ function setLines(id, value) {
   el.hidden = !lines.length;
 }
 
-function emailsFromText(text) {
-  return Array.from(new Set(String(text || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || []));
+function primaryEmail(contact, professional) {
+  const firstEmail = text => text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0];
+  const work = firstEmail(attr(professional, "E-MAIL") || attr(professional, "e-mail"));
+  if (work) return work;
+
+  // Lattes can combine institutional (I:) and residential (R:) addresses.
+  const text = attr(contact, "ELETRONICO") || attr(contact, "eletronico");
+  const institutional = text.match(/(?:^|[;,\s])I\s*:\s*([^;,\s]+)/i);
+  if (institutional) return firstEmail(institutional[1]);
+  if (text.includes(":")) return undefined;
+  return firstEmail(text);
 }
 
 function getXmlSiteFallback(xml) {
@@ -176,7 +185,6 @@ function getXmlSiteFallback(xml) {
   const summary = xml.querySelector("RESUMO-CV, resumo-cv");
   const contact = xml.querySelector("ENDERECO, endereco");
   const professional = xml.querySelector("ENDERECO-PROFISSIONAL, endereco-profissional");
-  const residential = xml.querySelector("ENDERECO-RESIDENCIAL, endereco-residencial");
   const name = normalizeText(attr(general, "NOME-COMPLETO") || attr(general, "nome-completo"));
   const institutionParts = [
     attr(professional, "NOME-ORGAO") || attr(professional, "nome-orgao"),
@@ -188,11 +196,7 @@ function getXmlSiteFallback(xml) {
     [attr(professional, "CIDADE") || attr(professional, "cidade"), attr(professional, "UF") || attr(professional, "uf"), attr(professional, "CEP") || attr(professional, "cep")].filter(Boolean).join(" - "),
     attr(professional, "TELEFONE") || attr(professional, "telefone") ? `Phone: ${attr(professional, "DDD") || attr(professional, "ddd")} ${attr(professional, "TELEFONE") || attr(professional, "telefone")}`.trim() : ""
   ].filter(Boolean);
-  const emails = Array.from(new Set([
-    ...emailsFromText(attr(contact, "ELETRONICO") || attr(contact, "eletronico")),
-    ...emailsFromText(attr(professional, "E-MAIL") || attr(professional, "e-mail")),
-    ...emailsFromText(attr(residential, "E-MAIL") || attr(residential, "e-mail"))
-  ]));
+  const email = primaryEmail(contact, professional);
   const lattesId = attr(xml.documentElement, "NUMERO-IDENTIFICADOR") || attr(xml.documentElement, "numero-identificador");
   const orcidId = attr(general, "ORCID-ID") || attr(general, "orcid-id");
   const links = {};
@@ -204,7 +208,7 @@ function getXmlSiteFallback(xml) {
     institution,
     address,
     description: normalizeText(attr(summary, "TEXTO-RESUMO-CV-RH-EN") || attr(summary, "texto-resumo-cv-rh-en") || attr(summary, "TEXTO-RESUMO-CV-RH") || attr(summary, "texto-resumo-cv-rh")),
-    emails,
+    emails: email ? [email] : [],
     links
   };
 }
