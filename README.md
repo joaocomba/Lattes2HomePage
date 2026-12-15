@@ -38,6 +38,7 @@ Mantenha a primeira linha com `window.SITE_CONFIG = {` e o fechamento `};`. Use 
 
 ```js
 window.SITE_CONFIG = {
+  "publicServantLabel": "Public Servant",
   "eyebrow": "Área de pesquisa | Ensino | Laboratório",
   "title": "Professor, Universidade",
   "description": "Breve apresentação para o topo da página.",
@@ -61,6 +62,7 @@ window.SITE_CONFIG = {
 };
 ```
 
+- O campo opcional `publicServantLabel` define como exibir todos os vínculos “Servidor público” nas atividades profissionais. Por exemplo, use `"Full Professor"` se esse título se aplicar a todos esses vínculos. Sem o campo ou com o valor vazio, o site usa `"Public Servant"`. O título no topo da página continua definido por `title`.
 - O texto de `description` substitui o resumo do currículo. Remova esse campo para usar o resumo do XML.
 - Deixe `photo` ou um endereço em `links` com o valor `""` para ocultá-lo. Em `photoAlt`, descreva a imagem para leitores de tela.
 - Em `curatedPages`, use uma URL ou um objeto com `text`, `label` e `url`. As seções disponíveis são `publications`, `students`, `projects` e `teaching`. Omita as que não usa.

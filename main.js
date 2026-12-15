@@ -80,7 +80,10 @@ function translateProfessionalRole(label) {
   if (normalized.includes("engenheiro de software")) return "Senior Software Engineer";
   if (normalized.includes("programador")) return "Programmer";
   if (normalized.includes("bolsista") && /rec.?m-doutor/.test(normalized)) return "Recent PhD Scholarship Holder";
-  if (normalized.includes("servidor") && /p.?blico/.test(normalized)) return "Public Servant";
+  if (normalized.includes("servidor") && /p.?blico/.test(normalized)) {
+    const label = siteConfig.publicServantLabel;
+    return (typeof label === "string" && label.trim()) || "Public Servant";
+  }
   return PROFESSIONAL_ROLE_LABELS.get(text) || labelFromCode(text);
 }
 function translatePtToEn(text) { return text || ""; } // hook for real translator
@@ -951,20 +954,24 @@ function extractStudents(xml) {
   push("ORIENTACOES-CONCLUIDAS-PARA-DOUTORADO","DETALHAMENTO-DE-ORIENTACOES-CONCLUIDAS-PARA-DOUTORADO","DADOS-BASICOS-DE-ORIENTACOES-CONCLUIDAS-PARA-DOUTORADO","PhD");
   push("orientacoes-concluidas-para-doutorado","detalhamento-de-orientacoes-concluidas-para-doutorado","dados-basicos-de-orientacoes-concluidas-para-doutorado","PhD");
 
-  // Ongoing Master's (UPPER + lower)
-  xml.querySelectorAll("ORIENTACAO-EM-ANDAMENTO-DE-MESTRADO, orientacao-em-andamento-de-mestrado").forEach(entry => {
-    const base = entry.querySelector("DADOS-BASICOS-DA-ORIENTACAO-EM-ANDAMENTO-DE-MESTRADO, dados-basicos-da-orientacao-em-andamento-de-mestrado");
-    const det  = entry.querySelector("DETALHAMENTO-DA-ORIENTACAO-EM-ANDAMENTO-DE-MESTRADO, detalhamento-da-orientacao-em-andamento-de-mestrado");
-    ongoing.push({
-      name: normalizeText(attr(det, "NOME-DO-ORIENTANDO") || attr(det, "nome-do-orientando")),
-      level: "Master's",
-      topic: normalizeText(attr(base, "TITULO-DO-TRABALHO") || attr(base, "TITULO") || attr(base, "titulo-do-trabalho") || attr(base, "titulo")),
-      status: "Ongoing",
-      date: attr(base, "ANO") || attr(base, "ano"),
-      coadvisors: "",
-      link: ""
+  // Lattes uses the same fields for ongoing doctoral and master's supervision.
+  for (const [degree, level] of [["DOUTORADO", "PhD"], ["MESTRADO", "Master's"]]) {
+    const tag = `ORIENTACAO-EM-ANDAMENTO-DE-${degree}`;
+    const selector = name => `${name}, ${name.toLowerCase()}`;
+    xml.querySelectorAll(selector(tag)).forEach(entry => {
+      const base = entry.querySelector(selector(`DADOS-BASICOS-DA-${tag}`));
+      const det = entry.querySelector(selector(`DETALHAMENTO-DA-${tag}`));
+      ongoing.push({
+        name: normalizeText(attr(det, "NOME-DO-ORIENTANDO") || attr(det, "nome-do-orientando")),
+        level,
+        topic: normalizeText(attr(base, "TITULO-DO-TRABALHO") || attr(base, "TITULO") || attr(base, "titulo-do-trabalho") || attr(base, "titulo")),
+        status: "Ongoing",
+        date: attr(base, "ANO") || attr(base, "ano"),
+        coadvisors: "",
+        link: ""
+      });
     });
-  });
+  }
 
   // Other concluded (UG/Specialization)
   xml.querySelectorAll("OUTRAS-ORIENTACOES-CONCLUIDAS, outras-orientacoes-concluidas").forEach(list => {
@@ -1217,10 +1224,11 @@ function populateFromXml(xml) {
           a.workload ? `${a.workload}h/week` : "",
           /SIM/i.test(a.exclusive || "") ? "Exclusive dedication" : ""
         ].filter(Boolean);
-        div.innerHTML = `<div><strong class="appointment-title">${a.role}</strong>${a.period ? ` <span class="appointment-period">${a.period}</span>` : ""}</div>`
+        div.innerHTML = `<div><strong class="appointment-title"></strong>${a.period ? ` <span class="appointment-period">${a.period}</span>` : ""}</div>`
           + `<div class="appointment-institution">${a.institution || ""}</div>`
           + (a.notes ? `<p>${a.notes}</p>` : "")
           + (badges.length ? `<div class="badges">${badges.map(t => `<span class="badge">${t}</span>`).join("")}</div>` : "");
+        div.querySelector(".appointment-title").textContent = a.role;
         list.appendChild(div);
       });
       actC.appendChild(list);
