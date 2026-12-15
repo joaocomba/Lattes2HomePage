@@ -1,81 +1,55 @@
-# Template genérico para página acadêmica
+# Página acadêmica a partir do currículo Lattes
 
-Este diretório contem uma versao limpa da página acadêmica. Ela gera o conteúdo principal a partir de um arquivo Lattes `cv.xml` e usa `site-config.json` para pequenos ajustes visuais e links externos.
+O navegador lê o currículo em `cv.xml` e as opções da página em **`site-config.js`**. Basta editar esses arquivos e recarregar a página. O site é estático e dispensa Node.js, instalação de pacotes e compilação.
 
-## Arquivos principais
+## Primeiros passos
 
-Mantenha estes arquivos juntos no mesmo diretório do servidor:
+1. Baixe o projeto e extraia os arquivos em uma pasta.
+2. Exporte seu currículo Lattes em XML. Se receber um ZIP, extraia o arquivo XML.
+3. Renomeie o XML para `cv.xml` e coloque-o na mesma pasta de `index.html`.
+4. Abra `site-config.js` em um editor de texto e substitua os exemplos pelos seus dados. Salve em UTF-8.
+5. Se quiser usar uma foto, copie a imagem para a mesma pasta e informe o nome exato em `photo`.
 
-- `index.html`
-- `styles.css`
-- `main.js`
-- `cv.xml`
-- `site-config.json`
-- `site-config.js`
-- `sync-site-config.mjs`
-- `inf-logo-2.0.jpeg`
-- `favicon.ico`
+## Como testar no computador
 
-Opcional:
+O navegador precisa de um servidor HTTP para carregar o currículo automaticamente. Abrir `index.html` com um duplo clique pode impedir a leitura do XML.
 
-- uma foto de perfil, por exemplo `foto.jpeg`
+Se tiver Python 3, abra o terminal na pasta de `index.html` e execute o comando do seu sistema.
 
-## Roteiro rápido
+**macOS e Linux**
 
-1. Exporte o curriculo Lattes em XML.
-2. Renomeie o arquivo exportado para `cv.xml`.
-3. Coloque `cv.xml` neste diretorio.
-4. Edite `site-config.json`.
-5. Se for usar foto, coloque a imagem neste diretório e preencha o campo `photo`.
-6. Rode:
-
-```bash
-node sync-site-config.mjs
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-7. Teste localmente:
+**Windows (PowerShell)**
 
-```bash
-python3 -m http.server 8765
+```powershell
+py -3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-8. Abra:
+Mantenha o terminal aberto e acesse [http://127.0.0.1:8765/](http://127.0.0.1:8765/). Confira o nome, a biografia e as publicações. Para encerrar o servidor, pressione Ctrl+C.
 
-```text
-http://localhost:8765/
-```
+Sem Python, você pode usar outro servidor estático, como a extensão Live Server do VS Code, ou testar diretamente na hospedagem.
 
-9. Envie todos os arquivos para o diretório da pagina web no servidor.
+## Como editar `site-config.js`
 
-## O que editar em `site-config.json`
+Mantenha a primeira linha com `window.SITE_CONFIG = {` e o fechamento `};`. Use aspas em torno dos textos e vírgulas entre os campos. Este exemplo inclui links opcionais para páginas próprias.
 
-Campos mais importantes:
-
-```json
-{
-  "eyebrow": "Research Area | Teaching | Laboratory",
-  "title": "Professor, Institution",
-  "description": "Short biography shown in the banner.",
+```js
+window.SITE_CONFIG = {
+  "eyebrow": "Área de pesquisa | Ensino | Laboratório",
+  "title": "Professor, Universidade",
+  "description": "Breve apresentação para o topo da página.",
   "photo": "foto.jpeg",
-  "photoAlt": "Profile photo",
+  "photoAlt": "Retrato da professora",
   "links": {
     "scholar": "",
     "orcid": "",
     "dblp": "",
     "github": "",
     "linkedin": ""
-  }
-}
-```
-
-Use string vazia (`""`) para esconder um link ou foto.
-
-### Links opcionais para páginas próprias
-
-Para incluir um link antes de uma lista gerada pelo site, adicione `curatedPages` no mesmo nível de `links` em `site-config.json`. Você pode usar uma URL ou definir também o texto de apresentação e o rótulo do link.
-
-```json
-{
+  },
   "curatedPages": {
     "publications": {
       "text": "Consulte também a",
@@ -84,35 +58,30 @@ Para incluir um link antes de uma lista gerada pelo site, adicione `curatedPages
     },
     "students": "https://example.org/orientacoes"
   }
-}
+};
 ```
 
-As seções disponíveis são `publications`, `students`, `projects` e `teaching`. Omita as que não precisam de link. Depois de salvar, execute `node sync-site-config.mjs` para atualizar `site-config.js`.
+- O texto de `description` substitui o resumo do currículo. Remova esse campo para usar o resumo do XML.
+- Deixe `photo` ou um endereço em `links` com o valor `""` para ocultá-lo. Em `photoAlt`, descreva a imagem para leitores de tela.
+- Em `curatedPages`, use uma URL ou um objeto com `text`, `label` e `url`. As seções disponíveis são `publications`, `students`, `projects` e `teaching`. Omita as que não usa.
+- Se estiver migrando de uma versão anterior, guarde uma cópia das suas configurações. Se os dados mais recentes estiverem em `site-config.json`, copie o objeto completo entre `window.SITE_CONFIG = ` e o ponto e vírgula final em `site-config.js`. O navegador agora lê apenas `site-config.js`.
 
-## Dados lidos automaticamente de `cv.xml`
+## Dados do currículo
 
-A página tenta obter automaticamente:
+Conforme os dados disponíveis, a página lê nome, instituição, endereço profissional, e-mails, link do Lattes, formação, publicações, atividades profissionais, projetos, orientações e ensino. Para atualizar o currículo, substitua `cv.xml`.
 
-- nome
-- instituição
-- endereco profissional
-- e-mails
-- link do Lattes
-- educação
-- publicações
-- atividades profissionais
-- projetos
-- estudantes/orientações
-- ensino
+## Publicação
 
-O texto em `description` no `site-config.json` tem prioridade sobre o resumo do XML.
+**O XML completo ficará acessível ao público**, inclusive campos que a página não exibe. Revise o arquivo antes de enviá-lo e remova dados que não deseja divulgar.
 
-## Observacao sobre `site-config.js`
+Envie para a mesma pasta da hospedagem estática os arquivos abaixo e a foto, se usada.
 
-O arquivo `site-config.js` existe para permitir pre-visualização direta em alguns navegadores. Depois de alterar `site-config.json`, rode sempre:
+- `index.html`
+- `styles.css`
+- `main.js`
+- `site-config.js`
+- `cv.xml`
+- `inf-logo-2.0.jpeg`
+- `favicon.ico`
 
-```bash
-node sync-site-config.mjs
-```
-
-No servidor web, `site-config.json` sera usado normalmente, mas manter os dois sincronizados evita surpresas.
+Não envie cópias de segurança. Se o conteúdo não aparecer, confira os nomes dos arquivos, inclusive maiúsculas e minúsculas, e recarregue com Cmd+Shift+R no Mac ou Ctrl+Shift+R no Windows e Linux.

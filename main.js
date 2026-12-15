@@ -136,25 +136,8 @@ const LINK_LABELS = {
   linkedin: "LinkedIn",
 };
 
-window.__siteConfig = window.SITE_CONFIG || {};
-const __siteConfigReady = loadSiteConfig();
-
-async function loadSiteConfig() {
-  try {
-    const response = await fetch("site-config.json", { cache: "no-store" });
-    if (!response.ok) return window.__siteConfig || {};
-    const config = await response.json();
-    window.__siteConfig = config || {};
-    return window.__siteConfig;
-  } catch (err) {
-    if (window.__siteConfig && Object.keys(window.__siteConfig).length) {
-      console.warn("[Site config] site-config.json not loaded; using site-config.js fallback.", err);
-      return window.__siteConfig;
-    }
-    console.warn("[Site config] site-config.json not loaded; using XML/default fallbacks.", err);
-    return {};
-  }
-}
+// index.html loads site-config.js before this script.
+const siteConfig = window.SITE_CONFIG || {};
 
 function firstValue(...values) {
   return values.find(value => {
@@ -396,9 +379,8 @@ function applySiteConfig(config = {}, xml = null) {
   }
 }
 
-window.addEventListener("DOMContentLoaded", async () => {
-  const config = await __siteConfigReady;
-  applySiteConfig(config);
+window.addEventListener("DOMContentLoaded", () => {
+  applySiteConfig(siteConfig);
 });
 
 // ======================= Tabs & deep links =======================
@@ -542,7 +524,6 @@ document.getElementById("xmlInput")?.addEventListener("change", async (e) => {
 window.addEventListener("DOMContentLoaded", async () => {
   if (window.__defaultXmlLoaded) return;
   try {
-    await __siteConfigReady;
     const response = await fetch("cv.xml", { cache: "no-store" });
     if (!response.ok) return;
     const xmlText = await readFileAsTextWithEncoding(await response.blob());
@@ -1064,7 +1045,7 @@ function bibtexFor(p) {
 
 // ======================= Populate UI =======================
 function populateFromXml(xml) {
-  applySiteConfig(window.__siteConfig || {}, xml);
+  applySiteConfig(siteConfig, xml);
 
   // Education
   const education = extractEducation(xml);
