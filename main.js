@@ -1289,7 +1289,8 @@ function populateFromXml(xml) {
       if (!projects.length) return;
       const heading = document.createElement("h3");
       heading.className = "project-group-title";
-      heading.textContent = `${category} (${projects.length})`;
+      const label = category === "Coordination" ? "Principal Investigator" : category;
+      heading.textContent = `${label} (${projects.length})`;
       grid.appendChild(heading);
       projects.forEach(p => {
         const card = document.createElement("div"); card.className = "card";
