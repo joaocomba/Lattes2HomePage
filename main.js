@@ -562,6 +562,30 @@ function pagesFrom(det, up=true) {
 }
 
 // ======================= Publications (Journal/Conference/Chapter/Book) =======================
+function publicationLinks(base) {
+  const home = attr(base, "HOME-PAGE-DO-TRABALHO") || attr(base, "home-page-do-trabalho");
+  const rawDoi = attr(base, "DOI") || attr(base, "doi");
+  // Lattes can export adjacent fields such as [https://...][doi:10...].
+  const entries = home.split(/\]\s*\[/);
+  let doi = "", url = "";
+  for (const entry of [rawDoi, ...entries]) {
+    const value = entry.trim().replace(/^\[|\]$/g, "").trim()
+      .replace(/^https?:\/\/(?=https?:\/\/)/i, "");
+    const id = value.replace(/^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)/i, "");
+    if (/^10\.\d{4,9}\/\S+$/i.test(id)) {
+      if (!doi) doi = id;
+    } else if (!url && /^https?:\/\//i.test(value)) {
+      try {
+        url = new URL(value).href;
+      } catch {
+        // Ignore malformed addresses and keep looking for a usable link.
+      }
+    }
+  }
+  const doiUrl = doi ? new URL("https://doi.org/" + doi).href : "";
+  return { doi, doiUrl, url: url || doiUrl };
+}
+
 function extractPublications(xml) {
   const pubs = [];
 
@@ -575,8 +599,7 @@ function extractPublications(xml) {
       authors: joinAuthors(p.querySelectorAll("AUTORES"), true),
       venue: normalizeText(attr(det, "TITULO-DO-PERIODICO-OU-REVISTA")),
       year: attr(base, "ANO-DO-ARTIGO"),
-      doi: attr(base, "DOI"),
-      url: attr(base, "DOI") ? `https://doi.org/${attr(base,"DOI")}` : "",
+      ...publicationLinks(base),
       volume: attr(det, "VOLUME"),
       number: attr(det, "FASCICULO"),
       pages: pagesFrom(det, true),
@@ -594,8 +617,7 @@ function extractPublications(xml) {
       authors: joinAuthors(p.querySelectorAll("autores"), false),
       venue: normalizeText(attr(det, "titulo-do-periodico-ou-revista")),
       year: attr(base, "ano-do-artigo"),
-      doi: attr(base, "doi"),
-      url: attr(base, "doi") ? `https://doi.org/${attr(base,"doi")}` : "",
+      ...publicationLinks(base),
       volume: attr(det, "volume"),
       number: attr(det, "fasciculo"),
       pages: pagesFrom(det, false),
@@ -613,8 +635,7 @@ function extractPublications(xml) {
       authors: joinAuthors(p.querySelectorAll("AUTORES"), true),
       venue: normalizeText(attr(det, "NOME-DO-EVENTO")),
       year: attr(base, "ANO-DO-TRABALHO"),
-      doi: attr(base, "DOI"),
-      url: "",
+      ...publicationLinks(base),
       pages: pagesFrom(det, true),
       original: { title: attr(base, "TITULO-DO-TRABALHO"), venue: attr(det, "NOME-DO-EVENTO") }
     });
@@ -630,8 +651,7 @@ function extractPublications(xml) {
       authors: joinAuthors(p.querySelectorAll("autores"), false),
       venue: normalizeText(attr(det, "nome-do-evento")),
       year: attr(base, "ano-do-trabalho"),
-      doi: attr(base, "doi"),
-      url: "",
+      ...publicationLinks(base),
       pages: pagesFrom(det, false),
       original: { title: attr(base, "titulo-do-trabalho"), venue: attr(det, "nome-do-evento") }
     });
@@ -648,8 +668,7 @@ function extractPublications(xml) {
       booktitle: normalizeText(attr(det, "TITULO-DO-LIVRO")),
       editors: normalizeText(attr(det, "ORGANIZADORES")),
       year: attr(base, "ANO"),
-      doi: attr(base, "DOI"),
-      url: attr(base, "DOI") ? `https://doi.org/${attr(base,"DOI")}` : "",
+      ...publicationLinks(base),
       isbn: attr(det, "ISBN"),
       publisher: normalizeText(attr(det, "NOME-DA-EDITORA")),
       address: normalizeText(attr(det, "CIDADE-DA-EDITORA")),
@@ -669,8 +688,7 @@ function extractPublications(xml) {
       booktitle: normalizeText(attr(det, "titulo-do-livro")),
       editors: normalizeText(attr(det, "organizadores")),
       year: attr(base, "ano"),
-      doi: attr(base, "doi"),
-      url: attr(base, "doi") ? `https://doi.org/${attr(base,"doi")}` : "",
+      ...publicationLinks(base),
       isbn: attr(det, "isbn"),
       publisher: normalizeText(attr(det, "nome-da-editora")),
       address: normalizeText(attr(det, "cidade-da-editora")),
@@ -690,8 +708,7 @@ function extractPublications(xml) {
       title: normalizeText(attr(base, "TITULO-DO-LIVRO")),
       authors: joinAuthors(n.querySelectorAll("AUTORES"), true),
       year: attr(base, "ANO"),
-      doi: attr(base, "DOI"),
-      url: attr(base, "DOI") ? `https://doi.org/${attr(base,"DOI")}` : "",
+      ...publicationLinks(base),
       isbn: attr(det, "ISBN"),
       pages: attr(det, "NUMERO-DE-PAGINAS"),
       publisher: normalizeText(attr(det, "NOME-DA-EDITORA")),
@@ -711,8 +728,7 @@ function extractPublications(xml) {
       title: normalizeText(attr(base, "titulo-do-livro")),
       authors: joinAuthors(n.querySelectorAll("autores"), false),
       year: attr(base, "ano"),
-      doi: attr(base, "doi"),
-      url: attr(base, "doi") ? `https://doi.org/${attr(base,"doi")}` : "",
+      ...publicationLinks(base),
       isbn: attr(det, "isbn"),
       pages: attr(det, "numero-de-paginas"),
       publisher: normalizeText(attr(det, "nome-da-editora")),
@@ -1101,13 +1117,26 @@ function populateFromXml(xml) {
           li.setAttribute("data-original-pt", JSON.stringify(p.original || {}));
           const venue = p.venue || p.booktitle || "";
           const vhtml = venue ? ' <em>'+venue+'</em>' : '';
-          const link = p.doi ? `<a href="https://doi.org/${p.doi}" target="_blank" rel="noopener">${p.doi}</a>` : (p.url ? `<a href="${p.url}" target="_blank" rel="noopener">link</a>` : '');
           const badges = `<span class="badge">${p.type}</span>` + (p.edited ? ' <span class="badge">Edited</span>' : '');
           li.innerHTML = ''
-            + `<div><strong>${p.authors}</strong>. <span class="title">${p.title}</span>.${vhtml}${p.year ? ', '+p.year : ''}. ${link}</div>`
+            + `<div><strong>${p.authors}</strong>. <span class="title"></span>.${vhtml}${p.year ? ', '+p.year : ''}.</div>`
             + `<div class="badges">${badges}</div>`
             + `<div style="margin-top:.4rem"><button class="btn secondary" data-bib="${sourceIndex}">BibTeX</button></div>`
             + `<pre id="bib-${sourceIndex}" style="display:none;margin-top:.4rem;overflow:auto"></pre>`;
+          const title = li.querySelector(".title");
+          function publicationAnchor(href, text) {
+            const a = document.createElement("a");
+            a.href = href;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = text;
+            return a;
+          }
+          if (p.url) title.append(publicationAnchor(p.url, p.title || "Publication"));
+          else title.textContent = p.title;
+          if (p.doiUrl && p.doiUrl !== p.url) {
+            title.parentElement.append(" ", publicationAnchor(p.doiUrl, p.doi));
+          }
           // Keep the BibTeX on the rendered card itself. This avoids coupling the
           // filtered list position to the position in the complete publications array.
           li.querySelector("pre").textContent = bibtexFor(p);
