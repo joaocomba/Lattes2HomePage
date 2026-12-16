@@ -2,6 +2,15 @@
 
 O navegador lê o currículo em `cv.xml` e as opções da página em **`site-config.js`**. Basta editar esses arquivos e recarregar a página. O site é estático e dispensa Node.js, instalação de pacotes e compilação.
 
+## Duas formas de visualizar e testar a página
+
+Você pode conferir o resultado de uma destas formas:
+
+1. **Na hospedagem:** envie os arquivos para o seu site e abra o endereço da página no navegador. Esta é a opção mais direta para quem já possui uma hospedagem.
+2. **No computador:** execute um servidor HTTP local na pasta do projeto e abra a página pelo endereço indicado. Não abra `index.html` apenas com um duplo clique, pois o navegador pode impedir a leitura de `cv.xml`.
+
+As instruções completas para o teste local estão na seção [Como testar no computador](#como-testar-no-computador). Os arquivos necessários para a hospedagem estão na seção [Publicação](#publicação).
+
 ## Primeiros passos
 
 1. Baixe o projeto e extraia os arquivos em uma pasta.
@@ -39,7 +48,7 @@ Mantenha a primeira linha com `window.SITE_CONFIG = {` e o fechamento `};`. Use 
 ```js
 window.SITE_CONFIG = {
   "publicServantLabel": "Public Servant",
-  "eyebrow": "Área de pesquisa | Ensino | Laboratório",
+  "eyebrow": "Research Area 1 | Research Area 2 | Research Area 3",
   "title": "Professor, Universidade",
   "description": "Breve apresentação para o topo da página.",
   "photo": "foto.jpeg",
@@ -66,7 +75,7 @@ window.SITE_CONFIG = {
 - O texto de `description` substitui o resumo do currículo. Remova esse campo para usar o resumo do XML.
 - Deixe `photo` ou um endereço em `links` com o valor `""` para ocultá-lo. Em `photoAlt`, descreva a imagem para leitores de tela.
 - Em `curatedPages`, use uma URL ou um objeto com `text`, `label` e `url`. As seções disponíveis são `publications`, `students`, `projects` e `teaching`. Omita as que não usa.
-- Se estiver migrando de uma versão anterior, guarde uma cópia das suas configurações. Se os dados mais recentes estiverem em `site-config.json`, copie o objeto completo entre `window.SITE_CONFIG = ` e o ponto e vírgula final em `site-config.js`. O navegador agora lê apenas `site-config.js`.
+- Se estiver migrando de uma versão anterior, guarde uma cópia das suas configurações antes de substituir os arquivos do site.
 
 ## Dados do currículo
 
