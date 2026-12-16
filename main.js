@@ -889,13 +889,17 @@ function extractAppointments(xml) {
 // ======================= Projects =======================
 function extractProjects(xml) {
   const items = [];
+  const cvOwner = normalizeText(attr(xml.querySelector("DADOS-GERAIS, dados-gerais"), "NOME-COMPLETO") || attr(xml.querySelector("DADOS-GERAIS, dados-gerais"), "nome-completo"));
+  const samePerson = (a, b) => String(a || "").localeCompare(String(b || ""), undefined, { sensitivity: "base" }) === 0;
   // Generic
   xml.querySelectorAll("projects > project").forEach((n) => {
+    const role = translateRole(textOr(n, "role"));
     items.push({
       title: textOr(n, "title"),
       summary: textOr(n, "summary"),
       keywords: textOr(n, "keywords"),
-      role: translateRole(textOr(n, "role")),
+      role,
+      category: /coord|principal investigator|leader|respons/i.test(role) ? "Coordination" : "Participation",
       collaborators: textOr(n, "collaborators"),
       link: textOr(n, "url"),
       timeline: normalizeMonthYear(textOr(n, "timeline")),
@@ -915,10 +919,14 @@ function extractProjects(xml) {
       const collaborators = Array.from(p.querySelectorAll(up ? "INTEGRANTES-DO-PROJETO" : "integrantes-do-projeto"))
         .map(m => normalizeText(attr(m, up ? "NOME-COMPLETO" : "nome-completo") || attr(m, up ? "NOME-PARA-CITACAO" : "nome-para-citacao")))
         .filter(Boolean).join(", ");
+      const responsible = Array.from(p.querySelectorAll(up ? "INTEGRANTES-DO-PROJETO" : "integrantes-do-projeto"))
+        .find(m => /SIM|YES|TRUE/i.test(attr(m, up ? "FLAG-RESPONSAVEL" : "flag-responsavel")));
+      const responsibleName = normalizeText(attr(responsible, up ? "NOME-COMPLETO" : "nome-completo") || attr(responsible, up ? "NOME-PARA-CITACAO" : "nome-para-citacao"));
+      const category = responsibleName && samePerson(responsibleName, cvOwner) ? "Coordination" : "Participation";
       const funders = Array.from(p.querySelectorAll(up ? "FINANCIADOR-DO-PROJETO" : "financiador-do-projeto"))
         .map(f => normalizeText(attr(f, up ? "NOME-INSTITUICAO" : "nome-instituicao"))).filter(Boolean);
       items.push({
-        title, summary: "", keywords: funders.join(", "), role: "", collaborators,
+        title, summary: "", keywords: funders.join(", "), role: category, category, collaborators,
         link: "", timeline: [y0, y1].filter(Boolean).join("–"), active,
         startYear: parseInt(y0, 10) || 0,
         endYear: parseInt(y1, 10) || 0
@@ -1275,14 +1283,23 @@ function populateFromXml(xml) {
   function renderProjs() {
     const q = (document.getElementById("projSearch")?.value || "").toLowerCase();
     if (grid) grid.innerHTML = "";
-    projs.filter(p => [p.title, p.summary, p.keywords].join(" ").toLowerCase().includes(q)).forEach(p => {
-      const card = document.createElement("div"); card.className = "card";
-      card.innerHTML = `<h3 style="margin:.1rem 0">${p.title}${p.active ? ' <span class="badge">Active</span>' : ''}</h3>`
-        + `<p>${p.summary || ''}</p>`
-        + `<p><small>${p.keywords || ''}</small></p>`
-        + `<p><small>${p.role || ''}${p.collaborators ? ' · '+p.collaborators : ''}${p.timeline ? ' · '+p.timeline : ''}</small></p>`
-        + (p.link ? `<p><a href="${p.link}" target="_blank" rel="noopener">Repo/Demo</a></p>` : '');
-      grid.appendChild(card);
+    const filtered = projs.filter(p => [p.title, p.summary, p.keywords, p.role, p.category].join(" ").toLowerCase().includes(q));
+    ["Coordination", "Participation"].forEach(category => {
+      const projects = filtered.filter(p => p.category === category);
+      if (!projects.length) return;
+      const heading = document.createElement("h3");
+      heading.className = "project-group-title";
+      heading.textContent = `${category} (${projects.length})`;
+      grid.appendChild(heading);
+      projects.forEach(p => {
+        const card = document.createElement("div"); card.className = "card";
+        card.innerHTML = `<h3 style="margin:.1rem 0">${p.title}${p.active ? ' <span class="badge">Active</span>' : ''}</h3>`
+          + `<p>${p.summary || ''}</p>`
+          + `<p><small>${p.keywords || ''}</small></p>`
+          + `<p><small>${p.collaborators || ''}${p.timeline ? (p.collaborators ? ' · ' : '')+p.timeline : ''}</small></p>`
+          + (p.link ? `<p><a href="${p.link}" target="_blank" rel="noopener">Repo/Demo</a></p>` : '');
+        grid.appendChild(card);
+      });
     });
     if (projs.length === 0) showEmptyState("projects", "No projects found.");
   }

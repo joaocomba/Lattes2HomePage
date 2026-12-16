@@ -554,6 +554,19 @@ strong.activity-title {
   gap: 13px;
 }
 
+.project-group-title {
+  grid-column: 1 / -1;
+  margin: 18px 0 0;
+  color: var(--accent-strong);
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.project-group-title:first-child {
+  margin-top: 0;
+}
+
 .students h3 {
   margin: 24px 0 10px;
   color: var(--accent-strong);
