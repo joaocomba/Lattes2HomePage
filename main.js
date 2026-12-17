@@ -233,7 +233,7 @@ function externalProfileIcon() {
   return arrow;
 }
 
-function renderLinks(containerId, links, linkLabels = LINK_LABELS) {
+function renderLinks(containerId, links, linkLabels = LINK_LABELS, customIcons = {}) {
   const container = document.getElementById(containerId);
   if (!container) return;
   container.textContent = "";
@@ -243,13 +243,16 @@ function renderLinks(containerId, links, linkLabels = LINK_LABELS) {
     a.href = href;
     a.target = href.startsWith("mailto:") ? "" : "_blank";
     if (a.target) a.rel = "noopener";
-    const icon = PROFILE_ICONS.get(key);
+    const custom = customIcons?.[key];
+    const standard = PROFILE_ICONS.get(key);
+    const icon = (typeof custom === "string" && custom.trim()) ||
+      (standard && "icons/" + standard);
     if (icon) {
       const image = document.createElement("img");
       image.alt = "";
       image.width = image.height = 19;
       image.onerror = () => image.replaceWith(externalProfileIcon());
-      image.src = "icons/" + icon;
+      image.src = icon;
       a.append(image);
     } else {
       a.append(externalProfileIcon());
@@ -376,7 +379,7 @@ function applySiteConfig(config = {}, xml = null) {
   setText("personBio", firstValue(config.description, config.bio, fallback.description));
   setText("footerName", name);
   renderEmails(firstValue(merged.emails, []));
-  renderLinks("profileLinks", merged.links);
+  renderLinks("profileLinks", merged.links, LINK_LABELS, merged.customIcons);
   renderCuratedPageLinks(merged.curatedPages || {});
 
   const headshot = document.getElementById("headshot");

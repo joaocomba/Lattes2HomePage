@@ -6,6 +6,7 @@ window.SITE_CONFIG = {
   "description": "Escreva uma mini-bio. Se deixar em branco, será usado o \"Resumo\" do Lattes",
   "photo": "",
   "photoAlt": "Profile photo filename in the current directory",
+  "customIcons": {},
   "links": {
     "scholar": "",
     "orcid": "",

@@ -55,6 +55,7 @@ window.SITE_CONFIG = {
   "description": "Escreva uma mini-bio. Se deixar em branco, será usado o \"Resumo\" do Lattes",
   "photo": "foto.jpeg",
   "photoAlt": "Retrato da professora",
+  "customIcons": {},
   "links": {
     "scholar": "",
     "orcid": "",
@@ -79,6 +80,29 @@ window.SITE_CONFIG = {
 - Deixe `photo` ou um endereço em `links` com o valor `""` para ocultá-lo. Em `photoAlt`, descreva a imagem para leitores de tela.
 - Em `curatedPages`, use uma URL ou um objeto com `text`, `label` e `url`. As seções disponíveis são `publications`, `students`, `projects` e `teaching`. Omita as que não usa.
 - Se estiver migrando de uma versão anterior, guarde uma cópia das suas configurações antes de substituir os arquivos do site.
+
+## Ícones personalizados
+
+Para incluir um link com outro ícone, basta configurar `site-config.js` e enviar a imagem. Não é preciso editar `main.js`.
+
+Adicione o endereço ao objeto `links` e o caminho da imagem ao objeto `customIcons`. Use exatamente a mesma chave, inclusive maiúsculas e espaços. Preserve as outras entradas. Por exemplo:
+
+```javascript
+"links": {
+  "ResearchGate": "https://www.researchgate.net/profile/Seu-Perfil",
+  "Meu laboratório": "https://example.org/"
+},
+"customIcons": {
+  "ResearchGate": "icons/researchgate.svg",
+  "Meu laboratório": "icons/laboratorio.png"
+}
+```
+
+Os caminhos são relativos a `index.html`. Envie também os arquivos de imagem ao servidor. Prefira imagens quadradas, exibidas em 19 × 19 pixels.
+
+- Para trocar um ícone padrão, use a chave correspondente em `customIcons` (`lattes`, `scholar`, `orcid`, `dblp`, `github` ou `linkedin`).
+- Para restaurar os padrões, deixe `"customIcons": {}` ou remova o campo.
+- Se não houver ícone cadastrado ou a imagem escolhida não carregar, o link continua funcionando com a seta ↗.
 
 ## Dados do currículo
 
