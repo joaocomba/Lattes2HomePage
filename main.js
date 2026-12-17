@@ -216,6 +216,15 @@ function getXmlSiteFallback(xml) {
   };
 }
 
+const PROFILE_ICONS = new Map([
+  ["lattes", "lattes.webp"],
+  ["scholar", "scholar.ico"],
+  ["orcid", "orcid.png"],
+  ["dblp", "dblp.png"],
+  ["github", "github.svg"],
+  ["linkedin", "linkedin.ico"]
+]);
+
 function renderLinks(containerId, links, linkLabels = LINK_LABELS) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -226,7 +235,16 @@ function renderLinks(containerId, links, linkLabels = LINK_LABELS) {
     a.href = href;
     a.target = href.startsWith("mailto:") ? "" : "_blank";
     if (a.target) a.rel = "noopener";
-    a.textContent = `[${linkLabels[key] || key}]`;
+    const icon = PROFILE_ICONS.get(key);
+    if (icon) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.width = image.height = 19;
+      image.onerror = () => image.remove();
+      image.src = "icons/" + icon;
+      a.append(image);
+    }
+    a.append(linkLabels[key] || key);
     a.setAttribute("aria-label", linkLabels[key] || key);
     container.appendChild(a);
   });
@@ -243,7 +261,7 @@ function renderEmails(emails) {
     if (!localPart || !domain) return;
     const span = document.createElement("span");
     span.className = "email-obfuscated";
-    span.textContent = `[${localPart} + at + ${domain}]`;
+    span.textContent = `${localPart} + at + ${domain}`;
     span.setAttribute("aria-label", "Email address, replace plus at plus with at sign");
     span.title = "Replace + at + with @";
     container.appendChild(span);

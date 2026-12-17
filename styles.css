@@ -99,35 +99,6 @@ main,
   background: var(--surface-strong);
 }
 
-.profile-links {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-  margin-top: 4px;
-}
-
-.profile-links a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 32px;
-  padding: 6px 10px;
-  border: 1px solid rgba(31, 111, 139, 0.2);
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: 0.88rem;
-  font-weight: 650;
-  text-align: center;
-  text-decoration: none;
-}
-
-.profile-links a:hover {
-  border-color: rgba(182, 107, 45, 0.34);
-  background: var(--warm-soft);
-  color: #744116;
-}
-
 .profile-text {
   min-width: 0;
 }
@@ -167,40 +138,6 @@ h1 {
   margin: 0 0 16px;
   color: var(--muted);
   max-width: 620px;
-}
-
-.contact {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0 16px;
-}
-
-.contact-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.contact a,
-.contact .email-obfuscated {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 6px 10px;
-  border: 1px solid rgba(31, 111, 139, 0.2);
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: 0.9rem;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.contact a:hover,
-.contact .email-obfuscated:hover {
-  border-color: rgba(182, 107, 45, 0.34);
-  background: var(--warm-soft);
-  color: #744116;
 }
 
 .actions {
@@ -666,10 +603,6 @@ pre {
     gap: 14px;
   }
 
-  .profile-links {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .panel,
   .profile {
     border-radius: 8px;
@@ -712,13 +645,6 @@ pre {
     width: min(150px, 100%);
   }
 
-  .profile-links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .contact a,
-  .contact .email-obfuscated,
-  .profile-links a,
   .tab,
   .btn {
     font-size: 0.88rem;
@@ -770,35 +696,39 @@ pre {
 .profile-rail .contact,
 .profile-rail .profile-links {
   display: grid;
-  gap: 8px;
-  width: 100%;
+  min-width: 0;
   margin: 0;
 }
 
-.profile-rail .contact a,
-.profile-rail .contact .email-obfuscated,
+.profile-rail .email-obfuscated {
+  align-self: center;
+  text-align: center;
+  line-height: 30px;
+  overflow-wrap: anywhere;
+  color: #495961;
+  font-size: 13px;
+  font-weight: 450;
+}
+
 .profile-rail .profile-links a {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 32px;
-  padding: 6px 10px;
-  border: 1px solid rgba(31, 111, 139, 0.2);
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: 0.86rem;
-  font-weight: 650;
-  text-align: center;
+  gap: 13px;
+  min-height: 36px;
+  padding-left: 12px;
+  font-size: 14px;
+  font-weight: 550;
   text-decoration: none;
 }
 
-.profile-rail .contact a:hover,
-.profile-rail .contact .email-obfuscated:hover,
-.profile-rail .profile-links a:hover {
-  border-color: rgba(182, 107, 45, 0.34);
-  background: var(--warm-soft);
-  color: #744116;
+.profile-links img {
+  flex: none;
+  object-fit: contain;
+}
+
+.profile-links a:is(:hover, :focus-visible) {
+  color: var(--warm);
+  text-decoration: underline;
 }
 
 .profile .address {
@@ -820,11 +750,14 @@ pre {
 
   .profile-rail {
     grid-column: 1 / -1;
-    grid-template-columns: 170px repeat(2, minmax(0, 1fr));
+    grid-template-columns: 170px minmax(0, 1fr);
     align-items: start;
   }
 
-  .profile-rail .contact,
+  .profile-rail .logo {
+    grid-row: span 2;
+  }
+
   .profile-rail .profile-links {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -851,4 +784,17 @@ pre {
     width: min(190px, 100%);
     justify-self: center;
   }
+}
+
+
+@media (max-width: 960px) {
+  .profile-rail .profile-links a {
+    min-height: 44px;
+    padding-left: 4px;
+    gap: 8px;
+  }
+}
+
+.profile-rail [hidden] {
+  display: none;
 }
