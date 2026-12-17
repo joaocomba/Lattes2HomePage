@@ -49,8 +49,10 @@ Mantenha a primeira linha com `window.SITE_CONFIG = {` e o fechamento `};`. Use 
 window.SITE_CONFIG = {
   "publicServantLabel": "Public Servant",
   "eyebrow": "Research Area 1 | Research Area 2 | Research Area 3",
-  "title": "Professor, Universidade",
-  "description": "Breve apresentação para o topo da página.",
+  "title": "Full Professor",
+  "institution": "Instituto de Informatica, UFRGS",
+  "institutionUrl": "https://www.inf.ufrgs.br",
+  "description": "Escreva uma mini-bio. Se deixar em branco, será usado o \"Resumo\" do Lattes",
   "photo": "foto.jpeg",
   "photoAlt": "Retrato da professora",
   "links": {
@@ -72,7 +74,8 @@ window.SITE_CONFIG = {
 ```
 
 - O campo opcional `publicServantLabel` define como exibir todos os vínculos “Servidor público” nas atividades profissionais. Por exemplo, use `"Full Professor"` se esse título se aplicar a todos esses vínculos. Sem o campo ou com o valor vazio, o site usa `"Public Servant"`. O título no topo da página continua definido por `title`.
-- O texto de `description` substitui o resumo do currículo. Remova esse campo para usar o resumo do XML.
+- Use `title` para o cargo e `institution` para a instituição. Deixe `institutionUrl` vazio ou remova-o para exibir a instituição sem link.
+- O texto de `description` substitui o resumo do currículo. Deixe esse campo vazio ou remova-o para usar o resumo do XML.
 - Deixe `photo` ou um endereço em `links` com o valor `""` para ocultá-lo. Em `photoAlt`, descreva a imagem para leitores de tela.
 - Em `curatedPages`, use uma URL ou um objeto com `text`, `label` e `url`. As seções disponíveis são `publications`, `students`, `projects` e `teaching`. Omita as que não usa.
 - Se estiver migrando de uma versão anterior, guarde uma cópia das suas configurações antes de substituir os arquivos do site.

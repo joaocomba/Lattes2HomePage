@@ -327,7 +327,8 @@ function applySiteConfig(config = {}, xml = null) {
     links: { ...(fallback.links || {}), ...(config.links || {}) }
   };
   const name = firstValue(merged.name, "Academic Profile");
-  const title = firstValue(merged.title, merged.institution, "");
+  const institution = (config.institution || "").trim();
+  const title = institution ? config.title : firstValue(merged.title, merged.institution);
   const description = `${name} - academic website generated from a Lattes XML file.`;
 
   document.title = `${name} - Academic Website`;
@@ -337,8 +338,14 @@ function applySiteConfig(config = {}, xml = null) {
   setText("siteEyebrow", firstValue(merged.eyebrow, "Academic Website"));
   setText("personName", name);
   setText("personTitle", title);
+  const heading = document.getElementById("personTitle");
+  if (heading && institution) {
+    heading.hidden = false;
+    if (heading.textContent) heading.append(" - ");
+    heading.append(externalLink(config.institutionUrl, institution) || institution);
+  }
   setLines("personAddress", firstValue(merged.address, []));
-  setText("personBio", firstValue(merged.description, merged.bio, ""));
+  setText("personBio", firstValue(config.description, config.bio, fallback.description));
   setText("footerName", name);
   renderEmails(firstValue(merged.emails, []));
   renderLinks("profileLinks", merged.links);
@@ -887,6 +894,27 @@ function extractAppointments(xml) {
 }
 
 // ======================= Projects =======================
+function externalLink(url, label) {
+  if (!/^https?:\/\//i.test(url) || !URL.canParse(url)) return null;
+  const a = document.createElement("a");
+  a.href = url;
+  a.textContent = label;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+
+function projectUrls(description) {
+  const matches = description.match(/\b(?:https?:\/\/|www\.)[^\s<>"']+/gi) || [];
+  return matches.map(raw => {
+    let url = raw.replace(/[.,;:!?\]}]+$/, "");
+    while (url.endsWith(")") && url.split(")").length > url.split("(").length) {
+      url = url.slice(0, -1);
+    }
+    return /^www\./i.test(url) ? "https://" + url : url;
+  });
+}
+
 function extractProjects(xml) {
   const items = [];
   const cvOwner = normalizeText(attr(xml.querySelector("DADOS-GERAIS, dados-gerais"), "NOME-COMPLETO") || attr(xml.querySelector("DADOS-GERAIS, dados-gerais"), "nome-completo"));
@@ -901,7 +929,7 @@ function extractProjects(xml) {
       role,
       category: /coord|principal investigator|leader|respons/i.test(role) ? "Coordination" : "Participation",
       collaborators: textOr(n, "collaborators"),
-      link: textOr(n, "url"),
+      links: [textOr(n, "url"), ...projectUrls(textOr(n, "summary") || "")],
       timeline: normalizeMonthYear(textOr(n, "timeline")),
       startYear: parseInt(String(textOr(n, "timeline")).match(/\d{4}/)?.[0] || "0", 10),
       endYear: parseInt(String(textOr(n, "timeline")).match(/\d{4}/g)?.slice(-1)[0] || "0", 10),
@@ -927,7 +955,9 @@ function extractProjects(xml) {
         .map(f => normalizeText(attr(f, up ? "NOME-INSTITUICAO" : "nome-instituicao"))).filter(Boolean);
       items.push({
         title, summary: "", keywords: funders.join(", "), role: category, category, collaborators,
-        link: "", timeline: [y0, y1].filter(Boolean).join("–"), active,
+        links: ["DESCRICAO-DO-PROJETO", "DESCRICAO-DO-PROJETO-INGLES"]
+          .flatMap(key => projectUrls(attr(p, up ? key : key.toLowerCase()) || "")),
+        timeline: [y0, y1].filter(Boolean).join("–"), active,
         startYear: parseInt(y0, 10) || 0,
         endYear: parseInt(y1, 10) || 0
       });
@@ -1297,8 +1327,15 @@ function populateFromXml(xml) {
         card.innerHTML = `<h3 style="margin:.1rem 0">${p.title}${p.active ? ' <span class="badge">Active</span>' : ''}</h3>`
           + `<p>${p.summary || ''}</p>`
           + `<p><small>${p.keywords || ''}</small></p>`
-          + `<p><small>${p.collaborators || ''}${p.timeline ? (p.collaborators ? ' · ' : '')+p.timeline : ''}</small></p>`
-          + (p.link ? `<p><a href="${p.link}" target="_blank" rel="noopener">Repo/Demo</a></p>` : '');
+          + `<p><small>${p.collaborators || ''}${p.timeline ? (p.collaborators ? ' · ' : '')+p.timeline : ''}</small></p>`;
+        const links = document.createElement("p");
+        for (const url of new Set(p.links)) {
+          const a = externalLink(url, links.childElementCount ? "Project website " + (links.childElementCount + 1) : "Project website");
+          if (!a) continue;
+          if (links.childElementCount) links.append(" · ");
+          links.append(a);
+        }
+        if (links.childElementCount) card.append(links);
         grid.appendChild(card);
       });
     });
