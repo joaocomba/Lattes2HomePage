@@ -225,6 +225,14 @@ const PROFILE_ICONS = new Map([
   ["linkedin", "linkedin.ico"]
 ]);
 
+function externalProfileIcon() {
+  const arrow = document.createElement("span");
+  arrow.className = "profile-link-arrow";
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "↗";
+  return arrow;
+}
+
 function renderLinks(containerId, links, linkLabels = LINK_LABELS) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -240,9 +248,11 @@ function renderLinks(containerId, links, linkLabels = LINK_LABELS) {
       const image = document.createElement("img");
       image.alt = "";
       image.width = image.height = 19;
-      image.onerror = () => image.remove();
+      image.onerror = () => image.replaceWith(externalProfileIcon());
       image.src = "icons/" + icon;
       a.append(image);
+    } else {
+      a.append(externalProfileIcon());
     }
     a.append(linkLabels[key] || key);
     a.setAttribute("aria-label", linkLabels[key] || key);

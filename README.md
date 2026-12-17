@@ -99,6 +99,6 @@ Envie para a mesma pasta da hospedagem estática os arquivos abaixo e a foto, se
 - `cv.xml`
 - `inf-logo-2.0.jpeg`
 - `favicon.ico`
-- Pasta `icons/` com os seis ícones dos perfis. Mantenha a pasta ao lado de `index.html`.
+- Pasta `icons/` com os seis ícones dos perfis. Envie a pasta junto com `index.html`. Se um perfil não tiver logotipo cadastrado ou o arquivo não carregar, o site mostra ↗.
 
 Não envie cópias de segurança. Se o conteúdo não aparecer, confira os nomes dos arquivos, inclusive maiúsculas e minúsculas, e recarregue com Cmd+Shift+R no Mac ou Ctrl+Shift+R no Windows e Linux.

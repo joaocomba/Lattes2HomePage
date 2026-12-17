@@ -721,6 +721,12 @@ pre {
   text-decoration: none;
 }
 
+.profile-link-arrow {
+  flex: 0 0 19px;
+  text-align: center;
+  font: 19px/19px Arial, sans-serif;
+}
+
 .profile-links img {
   flex: none;
   object-fit: contain;
